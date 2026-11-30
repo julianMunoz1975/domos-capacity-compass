@@ -2,8 +2,9 @@
 
 App interna de **demostración** para gestionar cupos y lista de espera de yoga y meditación en Domos Park. Hecha con React 19, TanStack Start (router), Tailwind CSS 4 y componentes shadcn/ui. **No tiene backend**: todo se guarda en el navegador.
 
-- Preview: https://id-preview--7d8e37a1-c581-4d56-9e76-7fbf01e28325.lovable.app
-- Publicada: https://domos-capacity-compass.lovable.app
+- Preview actual (Vercel): https://domos-capacity-compass.vercel.app
+- Preview Lovable (anterior): https://id-preview--7d8e37a1-c581-4d56-9e76-7fbf01e28325.lovable.app
+- Publicada Lovable (anterior): https://domos-capacity-compass.lovable.app
 
 ## 1. Cómo arrancar
 
@@ -128,12 +129,9 @@ Control y exportación descarga el CSV del filtro vigente y una copia JSON compl
 
 ## 7. Compartir el proyecto
 
-URL publicada: https://domos-capacity-compass.lovable.app  
-Contacto de encargo: partners@kodarvia.com (no contactar al cliente directamente)
-
-Compartir acceso de edición al proyecto se hace desde Lovable → Compartir. La app no envía invitaciones.
-
-La invitación a partners@kodarvia.com queda **pendiente en roadmap**: la integración disponible no ofrece una herramienta para invitar colaboradores al proyecto. El propietario la gestionará aparte desde Compartir. Esta revisión no modifica permisos, no comparte públicamente y **no publica a producción**; la URL publicada no recibe estos cambios hasta una publicación posterior del propietario.
+- URL de previsualización actual (Vercel): https://domos-capacity-compass.vercel.app
+- Repositorio en GitHub compartido con `partners@kodarvia.com` (`@kodarvia`, permiso `write`)
+- Contacto de encargo: partners@kodarvia.com (no contactar al cliente directamente)
 
 ## 8. Persistencia explícita y evidencia para la revisión
 
