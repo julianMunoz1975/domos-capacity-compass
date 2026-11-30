@@ -29,7 +29,7 @@ describe("hidratación y estado React ante errores locales", () => {
   it("fallo al restaurar conserva el snapshot React y el snapshot almacenado", () => {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     render(<DomosProvider><Probe /></DomosProvider>);
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Cuota"); });
+    vi.spyOn(window.Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Cuota"); });
     fireEvent.click(screen.getByText("Restaurar prueba"));
     expect(screen.getByLabelText("cantidad").textContent).toBe("26");
     expect(screen.getByLabelText("aviso").textContent).toContain("Los datos anteriores se conservan");
@@ -40,7 +40,7 @@ describe("hidratación y estado React ante errores locales", () => {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     render(<DomosProvider><Probe /></DomosProvider>);
     fireEvent.change(screen.getByLabelText("Nombre y apellido"), { target: { value: "Alumno Sintético" } });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Cuota"); });
+    vi.spyOn(window.Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Cuota"); });
     fireEvent.click(screen.getByRole("button", { name: "Anotar alumno" }));
     expect(screen.getByLabelText("Nombre y apellido")).toHaveValue("Alumno Sintético");
     expect(screen.getByLabelText("cantidad").textContent).toBe("26");
@@ -55,7 +55,7 @@ describe("hidratación y estado React ante errores locales", () => {
   });
   it("fallo al cerrar sesión conserva el perfil y muestra el error", () => {
     render(<DomosProvider><Probe /></DomosProvider>);
-    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => { throw new Error("Bloqueado"); });
+    vi.spyOn(window.Storage.prototype, "removeItem").mockImplementation(() => { throw new Error("Bloqueado"); });
     fireEvent.click(screen.getByText("Salir prueba"));
     expect(screen.getByLabelText("perfil").textContent).toBe("Revisor");
     expect(screen.getByLabelText("aviso").textContent).toContain("La sesión anterior se conserva");
