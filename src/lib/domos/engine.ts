@@ -35,6 +35,7 @@ export type Practice = z.infer<typeof practiceSchema>;
 const actorSchema = z
   .object({ perfil: z.enum(["Operación", "Revisor", "Auditor"]), nombre: z.string().min(1) })
   .strict();
+export const validateActor = (value: unknown): Actor => actorSchema.parse(value);
 const commandSchema = z
   .object({
     id: z.string(),
@@ -110,6 +111,9 @@ const snapshotSchema = z
   })
   .strict();
 export type Snapshot = z.infer<typeof snapshotSchema>;
+export type Proposal = Snapshot["propuestas"][number];
+export type Closure = Snapshot["cierres"][number];
+export type Adjustment = Snapshot["ajustes"][number];
 export type Adapter = {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
@@ -437,7 +441,7 @@ export function migrate(value: unknown): Snapshot {
 export function load(adapter: Adapter): Snapshot {
   const raw = adapter.getItem(STORAGE_KEY);
   if (raw === null) {
-    const s = seed();
+    const s = validateSnapshot(seed());
     adapter.setItem(STORAGE_KEY, JSON.stringify(s));
     return s;
   }
@@ -694,6 +698,10 @@ export function restore(
     throw new Error("No se pudo guardar la copia. Los datos anteriores se conservan.");
   }
   return validated;
+}
+/** Explicit demo reset: same reviewer permission, validation and atomic write as JSON restore. */
+export function restoreDemo(adapter: Adapter, actor: Actor, current: Snapshot): Snapshot {
+  return restore(seed(), adapter, actor, current);
 }
 export function toCsv(rows: Student[], s: Snapshot) {
   const cell = (v: unknown) => {

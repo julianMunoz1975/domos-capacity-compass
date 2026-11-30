@@ -21,11 +21,14 @@ import {
   load,
   transact,
   restore,
+  restoreDemo,
   ACCESS_KEY,
+  STORAGE_KEY,
   type Snapshot,
   type Actor,
   type Action,
 } from "@/lib/domos/engine";
+import { browserSnapshotStorage, browserDemoSession } from "@/lib/domos/browser-storage";
 
 type Context = {
   snapshot: Snapshot | null;
@@ -43,6 +46,7 @@ type Context = {
   login: (key: string, actor: Actor) => boolean;
   logout: () => void;
   importSnapshot: (v: unknown) => boolean;
+  resetDemo: () => boolean;
   reload: () => void;
 };
 const DomosContext = createContext<Context | null>(null);
@@ -62,7 +66,7 @@ export function DomosProvider({ children }: { children: ReactNode }) {
   const notify = (text: string, error = false) => setNotice(text.trim() ? { text, error } : null);
   const reload = () => {
     try {
-      setSnapshot(load(window.localStorage));
+      setSnapshot(load(browserSnapshotStorage));
       setLoaded(true);
     } catch (error) {
       notify(
@@ -75,20 +79,13 @@ export function DomosProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     reload();
     try {
-      const raw = sessionStorage.getItem("domos-perfil");
-      if (raw) {
-        const parsed = JSON.parse(raw) as Actor;
-        if (
-          ["Operación", "Revisor", "Auditor"].includes(parsed.perfil) &&
-          typeof parsed.nombre === "string"
-        )
-          setActor(parsed);
-      }
-    } catch {
-      /* Una sesión inválida no se restaura. */
+      setActor(browserDemoSession.load());
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "No se pudo recuperar el perfil temporal.", true);
     }
+    if (typeof window === "undefined") return;
     const onStorage = (event: StorageEvent) => {
-      if (event.key === "domos-park-practicas-v2")
+      if (event.key === STORAGE_KEY || event.key === null)
         notify("Los datos cambiaron en otra pestaña. Recargá antes de guardar.", true);
     };
     window.addEventListener("storage", onStorage);
@@ -100,7 +97,7 @@ export function DomosProvider({ children }: { children: ReactNode }) {
       return false;
     }
     try {
-      sessionStorage.setItem("domos-perfil", JSON.stringify(next));
+      browserDemoSession.save(next);
       setActor(next);
       setNotice(null);
       return true;
@@ -110,9 +107,13 @@ export function DomosProvider({ children }: { children: ReactNode }) {
     }
   };
   const logout = () => {
-    sessionStorage.removeItem("domos-perfil");
-    setActor(null);
-    setNotice(null);
+    try {
+      browserDemoSession.clear();
+      setActor(null);
+      setNotice(null);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "No se pudo cerrar el perfil temporal.", true);
+    }
   };
   const dispatch: Context["dispatch"] = (a) => {
     if (!snapshot || !actor) {
@@ -120,7 +121,7 @@ export function DomosProvider({ children }: { children: ReactNode }) {
       return false;
     }
     try {
-      const result = transact(snapshot, { ...a, actor }, window.localStorage);
+      const result = transact(snapshot, { ...a, actor }, browserSnapshotStorage);
       setSnapshot(result.snapshot);
       notify(result.message);
       return true;
@@ -138,12 +139,27 @@ export function DomosProvider({ children }: { children: ReactNode }) {
       return false;
     }
     try {
-      const next = restore(v, window.localStorage, actor, snapshot);
+      const next = restore(v, browserSnapshotStorage, actor, snapshot);
       setSnapshot(next);
       notify("Copia validada y restaurada completa.");
       return true;
     } catch (error) {
       notify(error instanceof Error ? error.message : "Copia inválida.", true);
+      return false;
+    }
+  };
+  const resetDemo = () => {
+    if (!snapshot || !actor) {
+      notify("Ingresá como Revisor para restaurar los datos de prueba.", true);
+      return false;
+    }
+    try {
+      const next = restoreDemo(browserSnapshotStorage, actor, snapshot);
+      setSnapshot(next);
+      notify("Datos de prueba validados y restaurados: 5 prácticas y 26 alumnos.");
+      return true;
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "No se pudieron restaurar los datos de prueba.", true);
       return false;
     }
   };
@@ -165,6 +181,7 @@ export function DomosProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         importSnapshot,
+        resetDemo,
         reload,
       }}
     >

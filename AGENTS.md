@@ -36,5 +36,6 @@ use the editor.
 - Keep all mutations, role checks, capacity rules and snapshot validation in the pure local engine; UI controls must not be the only enforcement.
 - Existing-student forms submit proposals for non-auditor profiles, and the engine rejects direct Operation edits; this keeps approval mandatory even outside the UI.
 - Persist a validated snapshot atomically before updating React state; failed writes keep both prior state and the form draft.
-- Shared context owns browser storage after hydration; leaf routes expose individual page metadata and share the application shell.
+- Shared context accesses browser storage only through the guarded typed adapter after hydration or in handlers; this prevents SSR access and surfaces failures before state changes. Leaf routes expose individual page metadata and share the application shell.
+- Demo reset delegates to the engine's validated reviewer-only restore; this preserves the same atomic persistence and permission checks as JSON restoration.
 - Derive occupied seats exclusively from enrolled students and reconcile them against source events; never apply pending adjustments to live counters.

@@ -33,6 +33,7 @@ import {
   CircleCheck,
   SlidersHorizontal,
   TentTree,
+  RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -932,9 +933,10 @@ export function HistoryPage() {
   );
 }
 export function ControlPage() {
-  const { snapshot, actor, dispatch, importSnapshot, notify, notice } = useDomos();
+  const { snapshot, actor, dispatch, importSnapshot, resetDemo, notify, notice } = useDomos();
   const file = useRef<HTMLInputElement>(null);
   const [copy, setCopy] = useState<Snapshot | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [confirmAction, setConfirmAction] = useState<Omit<Action, "actor"> | null>(null);
   if (!snapshot) return <Loading />;
   const rows = reconcile(snapshot);
@@ -1072,6 +1074,18 @@ export function ControlPage() {
               e.target.value = "";
             }}
           />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={actor?.perfil !== "Revisor"}
+            onClick={() => {
+              notify("");
+              setConfirmReset(true);
+            }}
+          >
+            <RotateCcw />
+            Restaurar datos de prueba
+          </Button>
         </div>
         <p className="text-[11px] text-muted-foreground mt-3">
           CSV: filtro vigente. JSON: copia completa v{snapshot.schemaVersion} · revisión{" "}
@@ -1192,6 +1206,41 @@ export function ControlPage() {
             </div>
           ))}
       </section>
+      {confirmReset && (
+        <Dialog open onOpenChange={setConfirmReset}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>¿Restaurar los datos de prueba?</DialogTitle>
+              <DialogDescription>
+                Vas a sobrescribir todos los datos locales actuales, incluido el historial,
+                con las 5 prácticas y los 26 alumnos sintéticos originales. No se mezclan registros.
+                Descargá y guardá una copia JSON antes de continuar si querés conservarlos.
+              </DialogDescription>
+            </DialogHeader>
+            <Button
+              variant="outline"
+              onClick={() => {
+                download(JSON.stringify(snapshot, null, 2), `domos-park-v2-r${snapshot.revision}.json`, "application/json");
+                notify("Copia JSON versionada exportada.");
+              }}
+            >
+              <FileJson /> Descargar copia JSON
+            </Button>
+            {notice?.error && <p role="alert" className="text-xs text-destructive">{notice.text}</p>}
+            <div className="flex justify-end gap-2 flex-wrap">
+              <Button variant="outline" onClick={() => setConfirmReset(false)}>Volver</Button>
+              <Button
+                disabled={actor?.perfil !== "Revisor"}
+                onClick={() => {
+                  if (resetDemo()) setConfirmReset(false);
+                }}
+              >
+                <RotateCcw /> Confirmar restauración
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
       {copy && (
         <Dialog
           open

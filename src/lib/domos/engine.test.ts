@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   seed,
   apply,
   transact,
   restore,
+  restoreDemo,
   load,
   migrate,
   validateSnapshot,
@@ -134,7 +135,7 @@ describe("reglas de Domos Park", () => {
         action(s, "editar", student.id, { ...student, nombre: "Nombre cambiado" }),
         store,
       ),
-    ).toThrow("Operación debe enviar una propuesta");
+    ).toThrow("Operación debe proponer cambios");
     expect(load(store)).toEqual(s);
   });
   it("Operación propone sin alterar alumnos ni cupos", () => {
@@ -273,6 +274,68 @@ describe("reglas de Domos Park", () => {
 });
 
 describe("respaldo y control adicional", () => {
+  it("restaurar datos de prueba reemplaza con semilla validada y persiste tras recarga", () => {
+    const changed = apply(seed(), action(seed(), "cancelar", "alumno-1")).snapshot;
+    const store = adapter(changed);
+    const restored = restoreDemo(store, { perfil: "Revisor", nombre: "Mar" }, changed);
+    expect(restored).toEqual(validateSnapshot(seed()));
+    expect(load(store)).toEqual(restored);
+    expect(restored.alumnos).toHaveLength(26);
+    expect(occupied(restored, "meditacion")).toBe(10);
+    expect(waiting(restored, "meditacion").map((a) => a.id)).toEqual(["alumno-11", "alumno-12"]);
+  });
+  for (const perfil of ["Operación", "Auditor"] as const)
+    it(`${perfil} no puede restaurar datos de prueba fuera de la UI`, () => {
+      const s = seed();
+      const store = adapter(s);
+      expect(() => restoreDemo(store, { perfil, nombre: "Demo" }, s)).toThrow("Solo Revisor");
+      expect(load(store)).toEqual(s);
+    });
+  it("restauración de semilla con fallo de escritura conserva el snapshot previo", () => {
+    const s = apply(seed(), action(seed(), "cancelar", "alumno-1")).snapshot;
+    const store = adapter(s);
+    const failing = { ...store, setItem: () => { throw new Error("Cuota"); } };
+    expect(() => restoreDemo(failing, { perfil: "Revisor", nombre: "Mar" }, s)).toThrow("datos anteriores se conservan");
+    expect(load(store)).toEqual(s);
+  });
+  it("restauración de semilla rechaza revisión desactualizada sin sobrescribir otra pestaña", () => {
+    const s = seed();
+    const other = apply(s, action(s, "cancelar", "alumno-1")).snapshot;
+    const store = adapter(other);
+    expect(() => restoreDemo(store, { perfil: "Revisor", nombre: "Mar" }, s)).toThrow("pestaña");
+    expect(load(store)).toEqual(other);
+  });
+  it("reloj fijo: comando, eventos y cierre reproducibles sin depender de la hora real", () => {
+    vi.useFakeTimers();
+    try {
+      const run = () => {
+        vi.setSystemTime(new Date("2026-11-30T12:34:56.000Z"));
+        const s = seed();
+        const cancelled = apply(s, action(s, "cancelar", "alumno-1")).snapshot;
+        expect(cancelled.comandos.at(-1)?.instante).toBe("2026-11-30T12:34:56.000Z");
+        expect(cancelled.eventos.slice(s.eventos.length).map((e) => e.instante)).toEqual([
+          "2026-11-30T12:34:56.000Z", "2026-11-30T12:34:56.000Z",
+        ]);
+        vi.advanceTimersByTime(60_000);
+        const closed = apply(cancelled, {
+          ...action(cancelled, "cierre", "cierre"),
+          id: "fixed-closure",
+          actor: { perfil: "Revisor", nombre: "Mar · demo" },
+        }).snapshot;
+        expect(closed.comandos.at(-1)?.instante).toBe("2026-11-30T12:35:56.000Z");
+        expect(closed.eventos.at(-1)?.instante).toBe("2026-11-30T12:35:56.000Z");
+        expect(closed.cierres.at(-1)?.instante).toBe("2026-11-30T12:35:56.000Z");
+        // Generated IDs are intentionally random; compare business outcomes and timestamps.
+        return { alumnos: closed.alumnos, contadores: closed.cierres.at(-1)?.contadores,
+          instantes: [closed.comandos.at(-1)?.instante, closed.eventos.at(-1)?.instante, closed.cierres.at(-1)?.instante] };
+      };
+      const first = run();
+      vi.setSystemTime(new Date("2040-01-01T00:00:00.000Z"));
+      expect(run()).toEqual(first);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("indicadores sin denominador muestran Sin datos", () => {
     expect(percentage(0, 0)).toBe("Sin datos");
     expect(percentage(24, 60)).toBe("40%");
