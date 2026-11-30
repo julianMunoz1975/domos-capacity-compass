@@ -232,11 +232,13 @@ Los errores normales de comandos se propagan sin persistir un rechazo nuevo; la 
 
 ## 11. Pruebas ejecutadas y límites de verificación
 
-Comando exacto ejecutado durante esta revisión (30/11/2026), con resultado observado:
+Comando exacto configurado en Vercel y repetible desde la raíz del repositorio:
 
 ```sh
 bunx vitest run --config vitest.config.ts --environment jsdom src/lib/domos/engine.test.ts src/lib/domos/browser-storage.test.ts src/components/domos/persistence.test.tsx src/test/app-routing.test.tsx --maxWorkers=2
 ```
+
+Vitest fija el origen `http://localhost/` para habilitar Web Storage en jsdom. Vercel ejecuta este comando antes de compilar.
 
 Salida real: **4 archivos pasaron; 45 pruebas pasaron (45)**. Desglose: motor 35, adaptador 5, persistencia React/formulario 4, navegación 1. Duración observada: **3.59 s**. Se corrigió una expectativa antigua de mensaje que no coincidía con el rechazo real del motor; no se cambió la regla de edición.
 
