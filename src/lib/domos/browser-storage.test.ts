@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url":"http://localhost/"}
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { browserDemoSession, browserSnapshotStorage, SESSION_KEY } from "./browser-storage";
 import { load, seed, STORAGE_KEY } from "./engine";
