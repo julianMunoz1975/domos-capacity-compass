@@ -240,7 +240,7 @@ bunx vitest run --config vitest.config.ts --environment jsdom src/lib/domos/engi
 
 La suite fija jsdom con origen `http://localhost/`; el setup usa almacenamiento en memoria como respaldo si Node 26 no provee Web Storage. Vercel ejecuta este comando antes de compilar.
 
-Última salida observada en Vercel (30/11/2026): **4 archivos pasaron; 45 pruebas pasaron (45)**. Desglose: motor 35, adaptador 5, persistencia React/formulario 4, navegación 1. Duración Vitest: **2.57 s**; compilación de Vercel: **7 s**. La suite confirmó el reloj fijo y los casos de persistencia.
+Última salida observada en Vercel (30/11/2026): **4 archivos pasaron; 45 pruebas pasaron (45)**. Desglose: motor 35, adaptador 5, persistencia React/formulario 4, navegación 1. La suite confirmó el reloj fijo y los casos de persistencia; los tiempos de ejecución pueden variar entre despliegues.
 
 La prueba de reloj usa `vi.useFakeTimers()`/`vi.setSystemTime()` con **2026-11-30T12:34:56.000Z** para cancelación, comando y sus dos eventos. Avanza exactamente 60 segundos y comprueba comando/evento/cierre en **2026-11-30T12:35:56.000Z**. Repite el flujo después de cambiar el reloj simulado a 2040 y volver al instante fijo, obteniendo los mismos alumnos, contadores e instantes. Los ids UUID siguen siendo aleatorios y no se comparan como resultado de negocio. El reloj real se restablece en `finally`.
 
