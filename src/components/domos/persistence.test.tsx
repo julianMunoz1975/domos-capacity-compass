@@ -55,7 +55,7 @@ describe("hidratación y estado React ante errores locales", () => {
   });
   it("fallo al cerrar sesión conserva el perfil y muestra el error", () => {
     render(<DomosProvider><Probe /></DomosProvider>);
-    vi.spyOn(window.Storage.prototype, "removeItem").mockImplementation(() => { throw new Error("Bloqueado"); });
+    vi.spyOn(Object.getPrototypeOf(window.sessionStorage), "removeItem").mockImplementation(() => { throw new Error("Bloqueado"); });
     fireEvent.click(screen.getByText("Salir prueba"));
     expect(screen.getByLabelText("perfil").textContent).toBe("Revisor");
     expect(screen.getByLabelText("aviso").textContent).toContain("La sesión anterior se conserva");
