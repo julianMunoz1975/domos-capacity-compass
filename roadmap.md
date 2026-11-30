@@ -11,4 +11,4 @@
 - [x] Restauración confirmada de semilla por Revisor y verificación tras recarga.
 - [x] Documentar dominio, catálogo, conciliación, recorrido y resultados reales de pruebas.
 - [x] Prueba determinista con reloj fijo y pruebas pertinentes.
-- [ ] Invitar a partners@kodarvia.com como colaborador de escritura en GitHub: pendiente de completar la reautenticación del propietario.
+- [x] Acceso compartido: `partners@kodarvia.com` (`@kodarvia`) tiene permiso `write` en el repositorio de GitHub.

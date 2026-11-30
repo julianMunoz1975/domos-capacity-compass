@@ -44,7 +44,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import coast from "@/assets/domos-coast.png.asset.json";
 import {
   uid,
   occupied,
@@ -253,7 +252,6 @@ export function PanelPage() {
         </Button>
       </div>
       <div className="coast-strip">
-        <img src={coast.url} alt="Domo de glamping frente al mar entre médanos y pastos costeros" />
         <div className="coast-copy">
           <h2>
             Bienestar, al ritmo

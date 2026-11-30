@@ -293,12 +293,10 @@
   overflow: hidden;
   height: 146px;
   margin-top: 26px;
-}
-.coast-strip img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 56%;
+  background:
+    radial-gradient(65% 125% at 82% 115%, #d7c6a5 0 42%, transparent 43%),
+    linear-gradient(172deg, transparent 0 54%, rgba(35, 83, 104, 0.45) 54.2% 63%, transparent 63.2%),
+    linear-gradient(180deg, #d9e5df 0 44%, #7da3a8 45% 72%, #d2bea0 73% 100%);
 }
 .coast-strip::after {
   content: "";
