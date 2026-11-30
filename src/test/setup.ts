@@ -1,15 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 
 const memoryStores = new WeakMap<object, Map<string, string>>();
+const storagePrototype = (window as Window & typeof globalThis).Storage.prototype;
 const storageMethods = {
-  clear: Storage.prototype.clear,
-  getItem: Storage.prototype.getItem,
-  key: Storage.prototype.key,
-  removeItem: Storage.prototype.removeItem,
-  setItem: Storage.prototype.setItem,
+  clear: storagePrototype.clear,
+  getItem: storagePrototype.getItem,
+  key: storagePrototype.key,
+  removeItem: storagePrototype.removeItem,
+  setItem: storagePrototype.setItem,
 };
 
-Object.defineProperties(Storage.prototype, {
+Object.defineProperties(storagePrototype, {
   clear: {
     configurable: true,
     writable: true,
@@ -56,7 +57,7 @@ Object.defineProperties(Storage.prototype, {
 });
 
 function memoryStorage(): Storage {
-  const store = Object.create(Storage.prototype) as Storage;
+  const store = Object.create(storagePrototype) as Storage;
   memoryStores.set(store, new Map());
   Object.defineProperty(store, "length", {
     configurable: true,
